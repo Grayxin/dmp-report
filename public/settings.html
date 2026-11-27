@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>系统设置 · DMP 迭代周会平台</title>
+  <link rel="stylesheet" href="/settings.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark">DMP</div>
+      <div class="brand-text">
+        <span class="brand-title">系统设置</span>
+        <span class="brand-sub">人员与职位维护 · 早会板块管理</span>
+      </div>
+      <nav class="module-nav" aria-label="功能切换">
+        <a href="/" class="module-link">📊 迭代与缺陷报告</a>
+        <a href="/standup" class="module-link">🗓 周一早会看板</a>
+        <a href="/settings" class="module-link active">⚙️ 系统设置</a>
+      </nav>
+    </div>
+    <div class="topbar-badge" id="storageBadge">本地配置目录：data/</div>
+  </header>
+
+  <main class="settings-layout">
+    <!-- Left Sub-Module Navigation -->
+    <aside class="settings-nav-card">
+      <div class="settings-nav-title">设置子模块</div>
+      <button type="button" class="subnav-btn active" data-tab="members" onclick="switchSettingsTab('members')">
+        <span class="subnav-icon">👥</span>
+        <span class="subnav-body">
+          <span class="subnav-label">人员管理</span>
+          <span class="subnav-desc">团队成员名单与职位配置</span>
+        </span>
+        <span class="subnav-count" id="navMemberCount">0</span>
+      </button>
+      <button type="button" class="subnav-btn" data-tab="categories" onclick="switchSettingsTab('categories')">
+        <span class="subnav-icon">🧩</span>
+        <span class="subnav-body">
+          <span class="subnav-label">板块管理</span>
+          <span class="subnav-desc">早会看板板块类型与配色</span>
+        </span>
+        <span class="subnav-count" id="navCategoryCount">0</span>
+      </button>
+    </aside>
+
+    <!-- Right Content Panels -->
+    <div class="settings-content">
+      <!-- =========================================================
+           SUB-MODULE 1: 人员管理
+           ========================================================= -->
+      <div id="tab-members" class="tab-pane">
+        <!-- Add Member Card -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>录入新成员</h2>
+              <p class="panel-desc">录入后自动同步到「周一早会看板」的跟进人下拉多选列表（系统已内置「全员」选项，无需重复添加）</p>
+            </div>
+          </div>
+
+          <form id="addMemberForm" class="add-form">
+            <div class="form-field">
+              <label for="memberNameInput">姓名 <span class="req">*</span></label>
+              <input type="text" id="memberNameInput" class="input" placeholder="请输入成员姓名（必填）" required autocomplete="off" />
+            </div>
+            <div class="form-field">
+              <label for="memberRoleSelect">职位（可选）</label>
+              <select id="memberRoleSelect" class="select">
+                <option value="">暂不设置职位</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">+ 添加人员</button>
+          </form>
+          <div id="formError" class="error-msg hidden"></div>
+        </section>
+
+        <!-- Role Management Card -->
+        <section class="panel">
+          <div class="panel-header role-panel-head">
+            <div>
+              <h2>职位管理</h2>
+              <p class="panel-desc">支持新增、重命名或删除职位；修改职位名称会自动同步更新对应成员，保存在 <code>data/roles.json</code></p>
+            </div>
+            <form id="addRoleForm" class="add-role-form">
+              <input type="text" id="newRoleInput" class="input role-add-input" placeholder="输入新职位（如：客户端开发 / 运维）" autocomplete="off" />
+              <button type="submit" class="btn btn-outline-primary">+ 新增职位</button>
+            </form>
+          </div>
+          <div id="roleFormError" class="error-msg hidden"></div>
+          <div id="roleChipsGrid" class="role-chips-grid"></div>
+        </section>
+
+        <!-- Roster List Card -->
+        <section class="panel">
+          <div class="roster-toolbar">
+            <div class="role-tabs" id="roleTabs"></div>
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="memberSearchInput" class="input search-input" placeholder="搜索姓名或职位..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="roster-hint">提示：可直接点击每位成员右侧的职位下拉框快速补充或修改职位，修改后自动保存到本地。</div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:52px;" class="num">#</th>
+                  <th>成员姓名</th>
+                  <th style="width:220px;">职位（可直接切换保存）</th>
+                  <th style="width:110px;text-align:right;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="memberTableBody">
+                <tr><td colspan="4" class="empty-cell">加载人员列表中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- =========================================================
+           SUB-MODULE 2: 板块管理
+           ========================================================= -->
+      <div id="tab-categories" class="tab-pane hidden">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>新增板块类型</h2>
+              <p class="panel-desc">管理「周一早会看板」中的板块类型与配色，保存在本地 <code>data/categories.json</code>；已被早会引用的板块禁止删除</p>
+            </div>
+          </div>
+
+          <form id="addCategoryForm" class="cat-add-form">
+            <div class="form-field">
+              <label for="catNameInput">板块名称 <span class="req">*</span></label>
+              <input type="text" id="catNameInput" class="input" placeholder="如：技术债务 / 线上专项 / 发布窗口" required autocomplete="off" />
+            </div>
+            <div class="form-field">
+              <label for="catIconSelect">图标</label>
+              <select id="catIconSelect" class="select"></select>
+            </div>
+            <div class="form-field">
+              <label for="catColorSelect">配色主题</label>
+              <select id="catColorSelect" class="select"></select>
+            </div>
+            <div class="form-field">
+              <label>样式预览</label>
+              <div class="cat-preview-box">
+                <span id="catAddPreview" class="cat-badge-preview">📌 新板块</span>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ 新增板块</button>
+          </form>
+          <div id="catFormError" class="error-msg hidden"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>已有板块列表</h2>
+              <p class="panel-desc">修改板块名称、图标或配色后，所有历史与当前早会看板将自动同步生效</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:52px;" class="num">#</th>
+                  <th style="width:200px;">效果预览</th>
+                  <th>板块名称</th>
+                  <th style="width:120px;">图标</th>
+                  <th style="width:130px;">配色</th>
+                  <th style="width:185px;">早会引用状态</th>
+                  <th style="width:150px;text-align:right;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="categoryTableBody">
+                <tr><td colspan="7" class="empty-cell">加载板块列表中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/settings.js"></script>
+</body>
+</html>

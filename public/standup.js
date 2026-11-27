@@ -17,6 +17,22 @@ const presentCopyBtn = document.getElementById('presentCopyBtn');
 
 let standups = [];
 let directoryMembers = [];
+let directoryCategories = [
+  { id: 'release', name: '发布窗口', icon: '🚀', color: 'emerald' },
+  { id: 'intl', name: '国际版 / 专项', icon: '🌐', color: 'purple' },
+  { id: 'iteration', name: '迭代开发', icon: '⚡', color: 'blue' },
+  { id: 'other', name: '其它事项', icon: '📌', color: 'amber' },
+];
+let categoryColorPresets = [
+  { key: 'emerald', accent: '#059669', bg: '#ecfdf5', border: '#a7f3d0' },
+  { key: 'purple', accent: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe' },
+  { key: 'blue', accent: '#2563eb', bg: '#eff6ff', border: '#bfdbfe' },
+  { key: 'amber', accent: '#d97706', bg: '#fffbeb', border: '#fde68a' },
+  { key: 'rose', accent: '#e11d48', bg: '#fff1f2', border: '#fecdd3' },
+  { key: 'cyan', accent: '#0891b2', bg: '#ecfeff', border: '#a5f3fc' },
+  { key: 'indigo', accent: '#4f46e5', bg: '#eef2ff', border: '#c7d2fe' },
+  { key: 'slate', accent: '#475569', bg: '#f8fafc', border: '#cbd5e1' },
+];
 let selectedId = null;
 let isEditing = false;
 let isCreatingNew = false;
@@ -26,12 +42,22 @@ let searchQuery = '';
 let openDropdownKey = null; // e.g. "sIdx-iIdx"
 let dropdownSearchTerm = '';
 
-const CATEGORY_META = {
-  release: { label: '发布窗口', icon: '🚀' },
-  intl: { label: '国际版 / 专项', icon: '🌐' },
-  iteration: { label: '迭代开发', icon: '⚡' },
-  other: { label: '其它事项', icon: '📌' },
-};
+function getCategoryMeta(catId) {
+  const found =
+    directoryCategories.find((c) => c.id === catId) ||
+    directoryCategories[0] || { id: 'iteration', name: '迭代开发', icon: '⚡', color: 'blue' };
+  const palette =
+    categoryColorPresets.find((p) => p.key === found.color) ||
+    categoryColorPresets[2] || { accent: '#2563eb', bg: '#eff6ff', border: '#bfdbfe' };
+  return {
+    id: found.id,
+    label: found.name,
+    icon: found.icon || '📌',
+    accent: palette.accent,
+    bg: palette.bg,
+    border: palette.border,
+  };
+}
 
 const STATUS_META = {
   in_progress: { label: '进行中', symbol: '•', next: 'done' },
@@ -124,6 +150,21 @@ async function loadDirectoryMembers() {
   }
 }
 
+async function loadDirectoryCategories() {
+  try {
+    const res = await fetch('/api/categories');
+    const data = await res.json();
+    if (data.ok && Array.isArray(data.categories) && data.categories.length) {
+      directoryCategories = data.categories;
+    }
+    if (data.ok && Array.isArray(data.colorPresets) && data.colorPresets.length) {
+      categoryColorPresets = data.colorPresets;
+    }
+  } catch (err) {
+    console.error('Failed to load categories:', err);
+  }
+}
+
 function getSelectedMeeting() {
   return standups.find((m) => m.id === selectedId) || standups[0] || null;
 }
@@ -169,7 +210,10 @@ function renderTimeline() {
       const totalItems = (m.sections || []).reduce((s, sec) => s + (sec.items || []).length, 0);
       const isActive = m.id === selectedId;
       const tags = (m.sections || [])
-        .map((sec) => `<span class="tl-tag tl-tag-${esc(sec.category || 'iteration')}">${esc(sec.name)}</span>`)
+        .map((sec) => {
+          const cm = getCategoryMeta(sec.category);
+          return `<span class="tl-tag" style="background:${cm.bg};color:${cm.accent};">${esc(sec.name)}</span>`;
+        })
         .join('');
       return `
       <button type="button" class="timeline-item ${isActive ? 'active' : ''}" onclick="selectMeeting('${esc(m.id)}')">
@@ -254,7 +298,7 @@ function renderCurrentBoard() {
 
   const sectionsHtml = sections
     .map((sec, sIdx) => {
-      const cat = CATEGORY_META[sec.category] || CATEGORY_META.iteration;
+      const cat = getCategoryMeta(sec.category);
       const items = sec.items || [];
       const secDone = items.filter((i) => i.status === 'done').length;
 
@@ -309,11 +353,11 @@ function renderCurrentBoard() {
         : `<div class="empty-tip" style="padding:18px;">该板块暂无具体事项</div>`;
 
       return `
-      <article class="sec-card sec-cat-${esc(sec.category || 'iteration')}">
+      <article class="sec-card" style="--sec-accent:${cat.accent};--sec-bg:${cat.bg};--sec-border:${cat.border};">
         <div class="sec-card-header">
           <div class="sec-title-row">
             <div class="sec-name-wrap">
-              <span class="sec-badge">${cat.icon} ${cat.label}</span>
+              <span class="sec-badge">${esc(cat.icon)} ${esc(cat.label)}</span>
               <h2 class="sec-name">${esc(sec.name)}</h2>
             </div>
             <span class="sec-count">${secDone > 0 ? `${secDone}/${items.length} 完成` : `共 ${items.length} 项`}</span>
@@ -448,7 +492,7 @@ window.enterEditMode = async function () {
   document.body.classList.remove('present-mode');
   openDropdownKey = null;
   dropdownSearchTerm = '';
-  await loadDirectoryMembers();
+  await Promise.all([loadDirectoryMembers(), loadDirectoryCategories()]);
   isEditing = true;
   isCreatingNew = false;
   draftMeeting = JSON.parse(JSON.stringify(m));
@@ -460,7 +504,7 @@ async function startNewMeeting(inheritFromLatest) {
   document.body.classList.remove('present-mode');
   openDropdownKey = null;
   dropdownSearchTerm = '';
-  await loadDirectoryMembers();
+  await Promise.all([loadDirectoryMembers(), loadDirectoryCategories()]);
 
   const nextDate = getNextMondayDateStr();
   let sections;
@@ -592,7 +636,7 @@ function renderOwnerMultiSelect(sIdx, iIdx, ownersStr) {
             ${renderOwnerOptionsHtml(sIdx, iIdx, selected, dropdownSearchTerm)}
           </div>
           <div class="owner-dd-footer">
-            <a href="/members" target="_blank">+ 去人员管理维护名单</a>
+            <a href="/settings#members" target="_blank">+ 去系统设置维护人员</a>
             <button type="button" class="owner-dd-clear" onclick="clearItemOwners(event, ${sIdx}, ${iIdx})">清空已选</button>
           </div>
         </div>`
@@ -719,10 +763,14 @@ function renderEditor() {
           <div>
             <label class="field-label">板块类型（配色）</label>
             <select class="select" onchange="updateSectionField(${sIdx}, 'category', this.value)">
-              <option value="release" ${sec.category === 'release' ? 'selected' : ''}>🚀 发布窗口</option>
-              <option value="intl" ${sec.category === 'intl' ? 'selected' : ''}>🌐 国际版 / 专项</option>
-              <option value="iteration" ${sec.category === 'iteration' ? 'selected' : ''}>⚡ 迭代开发</option>
-              <option value="other" ${sec.category === 'other' ? 'selected' : ''}>📌 其它事项</option>
+              ${directoryCategories
+                .map(
+                  (c) =>
+                    `<option value="${esc(c.id)}" ${sec.category === c.id ? 'selected' : ''}>${esc(c.icon || '📌')} ${esc(
+                      c.name
+                    )}</option>`
+                )
+                .join('')}
             </select>
           </div>
           <div>
@@ -779,10 +827,7 @@ function renderEditor() {
     ${sectionsHtml}
 
     <div class="editor-add-bar">
-      <button type="button" class="btn btn-outline" onclick="addSection('iteration', '', '')">+ 新增迭代板块</button>
-      <button type="button" class="btn btn-outline" onclick="addSection('release', '', '')">+ 新增发布窗口</button>
-      <button type="button" class="btn btn-outline" onclick="addSection('intl', '国际版', '')">+ 新增国际版 / 专项</button>
-      <button type="button" class="btn btn-outline" onclick="addSection('other', '其它事项', '')">+ 新增其它事项</button>
+      <button type="button" class="btn btn-primary" onclick="addSection()">+ 新增板块</button>
     </div>
   `;
 }
@@ -815,12 +860,16 @@ window.toggleItemPriority = function (sIdx, iIdx) {
   renderEditor();
 };
 
-window.addSection = function (category, defaultName, defaultSchedule) {
+window.addSection = function () {
+  const defaultCat =
+    directoryCategories.find((c) => c.id === 'iteration')?.id ||
+    directoryCategories[0]?.id ||
+    'iteration';
   draftMeeting.sections.push({
     id: genLocalId('sec'),
-    name: defaultName,
-    schedule: defaultSchedule,
-    category,
+    name: '',
+    schedule: '',
+    category: defaultCat,
     items: [{ id: genLocalId('it'), content: '', owners: '', status: 'in_progress', priority: 'normal', note: '' }],
   });
   renderEditor();
@@ -1019,7 +1068,11 @@ document.addEventListener('keydown', (e) => {
 
 async function loadStandups(keepSelectedId = null) {
   try {
-    const [standupRes] = await Promise.all([fetch('/api/standups'), loadDirectoryMembers()]);
+    const [standupRes] = await Promise.all([
+      fetch('/api/standups'),
+      loadDirectoryMembers(),
+      loadDirectoryCategories(),
+    ]);
     const data = await standupRes.json();
     if (!data.ok) throw new Error(data.error || '加载失败');
     standups = data.standups || [];

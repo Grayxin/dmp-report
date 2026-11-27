@@ -1,5 +1,6 @@
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { URL } = require('url');
 const { parseAndAnalyze } = require('./lib/parser');
@@ -8,7 +9,9 @@ const { parseAndAnalyzeDefects } = require('./lib/defectParser');
 const { generateDefectReportHtml } = require('./lib/defectReportGenerator');
 const standupStore = require('./lib/standupStore');
 const memberStore = require('./lib/memberStore');
+const categoryStore = require('./lib/categoryStore');
 
+const HOST = process.env.HOST || '0.0.0.0';
 const PORT = Number(process.env.PORT) || 3000;
 const REPORTS_DIR = path.join(__dirname, 'reports');
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -19,6 +22,7 @@ if (!fs.existsSync(REPORTS_DIR)) {
 }
 standupStore.ensureStore();
 memberStore.ensureStore();
+categoryStore.ensureStore();
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -492,6 +496,71 @@ const server = http.createServer((req, res) => {
     }
   }
 
+  // Category (板块) Management APIs
+  if (req.method === 'GET' && pathname === '/api/categories') {
+    const standups = standupStore.readStandups();
+    return sendJson(res, 200, {
+      ok: true,
+      dataFile: categoryStore.CATEGORIES_FILE,
+      colorPresets: categoryStore.COLOR_PRESETS,
+      iconPresets: categoryStore.ICON_PRESETS,
+      categories: categoryStore.listCategoriesWithUsage(standups),
+    });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/categories') {
+    return readRequestBody(req, 1024 * 1024)
+      .then((buf) => {
+        const payload = JSON.parse(buf.toString('utf8') || '{}');
+        const created = categoryStore.createCategory(payload);
+        const standups = standupStore.readStandups();
+        return sendJson(res, 201, {
+          ok: true,
+          category: created,
+          categories: categoryStore.listCategoriesWithUsage(standups),
+        });
+      })
+      .catch((err) => sendJson(res, 400, { ok: false, error: err.message || '新增板块失败' }));
+  }
+
+  const categoryIdMatch = pathname.match(/^\/api\/categories\/([^/]+)$/);
+  if (categoryIdMatch) {
+    let targetId;
+    try {
+      targetId = decodeURIComponent(categoryIdMatch[1]);
+    } catch (_) {
+      return sendJson(res, 400, { ok: false, error: '无效的板块 ID' });
+    }
+    if (req.method === 'PUT') {
+      return readRequestBody(req, 1024 * 1024)
+        .then((buf) => {
+          const payload = JSON.parse(buf.toString('utf8') || '{}');
+          const updated = categoryStore.updateCategory(targetId, payload);
+          if (!updated) return sendJson(res, 404, { ok: false, error: '板块不存在' });
+          const standups = standupStore.readStandups();
+          return sendJson(res, 200, {
+            ok: true,
+            category: updated,
+            categories: categoryStore.listCategoriesWithUsage(standups),
+          });
+        })
+        .catch((err) => sendJson(res, 400, { ok: false, error: err.message || '修改板块失败' }));
+    }
+    if (req.method === 'DELETE') {
+      try {
+        const standups = standupStore.readStandups();
+        const result = categoryStore.deleteCategory(targetId, standups);
+        if (!result.found) return sendJson(res, 404, { ok: false, error: '板块不存在' });
+        return sendJson(res, 200, {
+          ok: true,
+          categories: categoryStore.listCategoriesWithUsage(standups),
+        });
+      } catch (err) {
+        return sendJson(res, 400, { ok: false, error: err.message || '删除板块失败' });
+      }
+    }
+  }
+
   const downloadMatch = pathname.match(/^\/api\/reports\/([^/]+)\/download$/);
   if (req.method === 'GET' && downloadMatch) {
     const fullPath = resolveSafeReportPath(downloadMatch[1]);
@@ -535,8 +604,8 @@ const server = http.createServer((req, res) => {
     return serveStaticFile(res, path.join(PUBLIC_DIR, 'standup.html'));
   }
 
-  if (req.method === 'GET' && (pathname === '/members' || pathname === '/members/')) {
-    return serveStaticFile(res, path.join(PUBLIC_DIR, 'members.html'));
+  if (req.method === 'GET' && (pathname === '/settings' || pathname === '/settings/' || pathname === '/members' || pathname === '/members/')) {
+    return serveStaticFile(res, path.join(PUBLIC_DIR, 'settings.html'));
   }
 
   if (req.method === 'GET') {
@@ -551,12 +620,48 @@ const server = http.createServer((req, res) => {
   return sendText(res, 405, 'Method Not Allowed');
 });
 
-server.listen(PORT, () => {
+function isPrivateLanIpv4(ip) {
+  if (/^192\.168\./.test(ip) || /^10\./.test(ip)) return true;
+  const m = ip.match(/^172\.(\d+)\./);
+  if (m) {
+    const second = Number(m[1]);
+    return second >= 16 && second <= 31;
+  }
+  return false;
+}
+
+function getLanAddresses() {
+  const ifaces = os.networkInterfaces();
+  const privateIps = [];
+  const otherIps = [];
+  for (const [name, list] of Object.entries(ifaces)) {
+    for (const info of list || []) {
+      if (info.family !== 'IPv4' || info.internal) continue;
+      if (isPrivateLanIpv4(info.address)) {
+        privateIps.push({ name, address: info.address });
+      } else if (!/^198\.18\./.test(info.address) && !/^169\.254\./.test(info.address)) {
+        otherIps.push({ name, address: info.address });
+      }
+    }
+  }
+  return privateIps.length ? privateIps : otherIps;
+}
+
+server.listen(PORT, HOST, () => {
+  const lanList = getLanAddresses();
   console.log(`\n=======================================================`);
   console.log(`  DMP 迭代周会项目汇报网站已启动！（零依赖纯 Node.js）`);
-  console.log(`  迭代报告平台: http://localhost:${PORT}/`);
-  console.log(`  周一早会看板: http://localhost:${PORT}/standup`);
-  console.log(`  人员管理页面: http://localhost:${PORT}/members`);
+  console.log(`  本机访问:     http://localhost:${PORT}/`);
+  if (lanList.length) {
+    for (const item of lanList) {
+      console.log(`  内网访问(${item.name}):`);
+      console.log(`    - 迭代与缺陷报告: http://${item.address}:${PORT}/`);
+      console.log(`    - 周一早会看板:   http://${item.address}:${PORT}/standup`);
+      console.log(`    - 系统设置:       http://${item.address}:${PORT}/settings`);
+    }
+  } else {
+    console.log(`  内网监听已开启 (0.0.0.0:${PORT})，请用本机局域网 IP 访问`);
+  }
   console.log(`  报告输出目录: ${REPORTS_DIR}`);
   console.log(`  早会本地数据: ${standupStore.DATA_FILE}`);
   console.log(`  人员本地数据: ${memberStore.MEMBERS_FILE}`);

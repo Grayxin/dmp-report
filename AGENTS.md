@@ -14,6 +14,7 @@
 e:\code\dmp周会信息整理\
 ├── server.js                      # 纯 Node HTTP 服务、静态资源托管、multipart 解析与全部 REST API
 ├── start.bat                      # Windows 一键启动脚本（打开浏览器 + node server.js）
+├── start-tunnel.bat               # Windows 一键启动脚本（本地服务 + cloudflared tunnel 并打印临时公网地址）
 ├── package.json                   # 元信息（dependencies 为空）
 ├── lib/
 │   ├── excelReader.js             # 零依赖表格解析器（支持 .xlsx ZIP/OOXML、RFC4180 .csv 自动 UTF-8/GB18030 识别、HTML/XML 伪装 .xls）及 .xlsx 生成器
@@ -22,15 +23,17 @@ e:\code\dmp周会信息整理\
 │   ├── defectParser.js            # 缺陷 Excel 解析、Web/App 端归类、缺陷类型/人员占比及未闭环分析
 │   ├── defectReportGenerator.js   # 生成独立离线「缺陷分析 HTML 报告」（含纯 SVG 图表与多维筛选）
 │   ├── standupStore.js            # 周一早会本地存储（data/standups.json）读写与 11 期历史种子数据
-│   └── memberStore.js             # 人员与职位本地存储（data/members.json、data/roles.json）及级联更新逻辑
+│   ├── memberStore.js             # 人员与职位本地存储（data/members.json、data/roles.json）及级联更新逻辑
+│   └── categoryStore.js           # 早会板块类型本地存储（data/categories.json）及引用保护删除校验
 ├── public/
-│   ├── index.html / styles.css / app.js        # 路由 /         — 迭代与缺陷报告上传及历史归档页
-│   ├── standup.html / standup.css / standup.js # 路由 /standup  — 周一早会展示/投屏/快捷录入页
-│   └── members.html / members.css / members.js # 路由 /members  — 人员与职位管理页
+│   ├── index.html / styles.css / app.js          # 路由 /         — 迭代与缺陷报告上传及历史归档页
+│   ├── standup.html / standup.css / standup.js   # 路由 /standup  — 周一早会展示/投屏/快捷录入页
+│   └── settings.html / settings.css / settings.js # 路由 /settings — 系统设置页（子模块：人员管理、板块管理；/members 兼容指向此页）
 ├── data/                          # 运行时本地数据（修改测试时注意勿覆盖用户真实数据）
 │   ├── standups.json              # 早会记录列表（按日期倒序）
 │   ├── members.json               # 团队成员列表（已预置 32 位成员）
-│   └── roles.json                 # 可选职位列表
+│   ├── roles.json                 # 可选职位列表
+│   └── categories.json            # 早会板块类型与配色列表
 ├── reports/                       # 自动生成的带时间戳独立 HTML 报告归档目录
 ├── sample_data/                   # 示例用户故事与缺陷 .xlsx 文件
 └── scripts/                       # 示例 .xlsx 生成脚本（create-sample.js、create-defect-sample.js）
@@ -42,7 +45,7 @@ e:\code\dmp周会信息整理\
 | :--- | :--- | :--- |
 | 页面 | `GET /` | 迭代与缺陷报告平台（`public/index.html`） |
 | 页面 | `GET /standup` | 周一早会看板（`public/standup.html`） |
-| 页面 | `GET /members` | 人员与职位管理（`public/members.html`） |
+| 页面 | `GET /settings` | 系统设置页（`public/settings.html`，含人员管理与板块管理；`/members` 兼容指向此页） |
 | 报告 | `POST /api/generate` | 接收 `multipart/form-data`（`storyFiles` 和/或 `defectFiles`），生成对应 HTML 报告并落盘 `reports/` |
 | 报告 | `GET /api/reports` | 列出 `reports/*.html`（自动标注 `reportType: 'story' \| 'defect'`） |
 | 报告 | `GET /reports/:filename` | 在线预览已生成的独立 HTML 报告 |
@@ -54,6 +57,8 @@ e:\code\dmp周会信息整理\
 | 人员 | `GET /api/members` / `POST /api/members` | 获取成员+职位列表 / 新增成员 |
 | 人员 | `PUT /api/members/:id` / `DELETE /api/members/:id` | 更新成员姓名或职位 / 删除成员 |
 | 职位 | `POST /api/roles` / `PUT /api/roles` / `DELETE /api/roles/:name` | 新增 / 重命名（级联更新成员） / 删除职位（级联清空受影响成员职位） |
+| 板块 | `GET /api/categories` / `POST /api/categories` | 获取板块列表（含早会引用计数） / 新增板块 |
+| 板块 | `PUT /api/categories/:id` / `DELETE /api/categories/:id` | 修改板块名称/图标/配色 / 删除板块（已被任意早会引用时拒绝删除） |
 
 ## 4. 已确定的业务规则与防回归约束
 
@@ -71,9 +76,10 @@ e:\code\dmp周会信息整理\
 3. **周一早会看板（`public/standup.*` / `lib/standupStore.js`）**
    - **跟进人仅允许从下拉多选框选择**（不可自由输入），选项固定为 `全员` + `data/members.json` 成员，支持按姓名/职位实时搜索。
    - **复制早会纪要规则**：个人负责人前加 `@`（如 `@刘建菊 @谭义`），**`全员` 不加 `@`**。
-4. **人员与职位管理（`public/members.*` / `lib/memberStore.js`）**
-   - 姓名必填且不可与已有成员或内置项 `全员` 重复；职位可选，支持动态增删改。
-   - 修改/删除职位时必须同步级联更新 `data/members.json`。
+4. **系统设置（`public/settings.*` / `lib/memberStore.js` / `lib/categoryStore.js`）**
+   - 人员管理：姓名必填且不可与已有成员或内置项 `全员` 重复；职位可选，修改/删除职位时必须同步级联更新 `data/members.json`。
+   - 板块管理：支持新增、修改名称/图标/配色与删除；**如果板块已被任意一期早会引用，必须禁止删除**。
+   - 早会编辑页底部仅保留单个「`+ 新增板块`」按钮，新增后由用户自行选择板块类型。
 
 ## 5. 开发与验证注意事项
 

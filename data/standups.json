@@ -1,5 +1,111 @@
 [
   {
+    "id": "standup-1795760037056-ahv8j",
+    "date": "2026-11-30",
+    "title": "2026-11-30 早会",
+    "summaryNote": "",
+    "sections": [
+      {
+        "id": "sec-1795759675352-1lnb",
+        "name": "国际版4.9.1",
+        "schedule": "12月2日发布",
+        "category": "intl",
+        "items": [
+          {
+            "id": "it-1795759675352-xhkn",
+            "content": "WhatsApp接入",
+            "owners": "谭义 戴升球 郭晓琴",
+            "status": "in_progress",
+            "priority": "high",
+            "note": ""
+          },
+          {
+            "id": "it-1795759675352-waj2",
+            "content": "10封邮件的邮件运营数据获取（开发自测）",
+            "owners": "许文捷",
+            "status": "in_progress",
+            "priority": "normal",
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "sec-1795759675352-pmy0",
+        "name": "4.10.0",
+        "schedule": "预计12月1日-4日提测    12月23日发布后端web端   24客户端",
+        "category": "release",
+        "items": [
+          {
+            "id": "it-1795759675352-n1zi",
+            "content": "周迭代任务开发",
+            "owners": "全员",
+            "status": "in_progress",
+            "priority": "normal",
+            "note": ""
+          },
+          {
+            "id": "it-1795759675352-1sl5",
+            "content": "免费版开发",
+            "owners": "全员",
+            "status": "in_progress",
+            "priority": "normal",
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "sec-1795759675352-0nxt",
+        "name": "MCP 国际版",
+        "schedule": "",
+        "category": "iteration",
+        "items": [
+          {
+            "id": "it-1795759675352-jjga",
+            "content": "MCP 需求跟进与开发（国际版）",
+            "owners": "周鑫 王仲欢 罗永宝 丁攀文",
+            "status": "in_progress",
+            "priority": "normal",
+            "note": "国际国内已做完，发布至外网（目前外网连接的国际版）"
+          }
+        ]
+      },
+      {
+        "id": "sec-1795767744269-k6yc",
+        "name": "其它说明",
+        "schedule": "",
+        "category": "other",
+        "items": [
+          {
+            "id": "it-1795768165293-m3cb",
+            "content": "UI与产品排期问题",
+            "owners": "",
+            "status": "in_progress",
+            "priority": "high",
+            "note": "多数开发反馈，UI提供较晚，开发时间较为极限。UI也仅有一人，建议各产品线统筹规划下UI资源"
+          },
+          {
+            "id": "it-1795767744269-8gu6",
+            "content": "AI开单优化进度与沟通",
+            "owners": "丁攀文 谭义 吕沛嵘",
+            "status": "in_progress",
+            "priority": "normal",
+            "note": "后续规划，功能底座搭建后，之后可走统一模块实现更多业务价值"
+          },
+          {
+            "id": "it-1795767800596-ckws",
+            "content": "数据迁移复盘",
+            "owners": "周鑫 丁攀文 曹家兴",
+            "status": "in_progress",
+            "priority": "normal",
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "createdAt": "2026-11-27T06:13:57.056Z",
+    "updatedAt": "2026-11-27T08:31:57.847Z"
+  },
+  {
     "id": "standup-2026-11-23",
     "date": "2026-11-23",
     "title": "2026-11-23 早会",
@@ -49,7 +155,7 @@
         "id": "sec-1123-3",
         "name": "4.10.0",
         "schedule": "预计12月1日提测（部分4号）  12月23日发布后端web端 24客户端",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-1123-4",
@@ -70,6 +176,22 @@
         ]
       },
       {
+        "id": "sec-1795761395571-tjap",
+        "name": "MCP1.0 国际版",
+        "schedule": "",
+        "category": "iteration",
+        "items": [
+          {
+            "id": "it-1795761395571-cbpa",
+            "content": "MCP 需求跟进（国际版）",
+            "owners": "周鑫 王仲欢 罗永宝 丁攀文",
+            "status": "in_progress",
+            "priority": "normal",
+            "note": "丁攀文（服务部署）"
+          }
+        ]
+      },
+      {
         "id": "sec-1123-4",
         "name": "其它事项",
         "schedule": "",
@@ -84,14 +206,6 @@
             "note": ""
           },
           {
-            "id": "it-1123-7",
-            "content": "MCP 需求跟进（国际版）",
-            "owners": "周鑫 王仲欢 罗永宝 丁攀文",
-            "status": "in_progress",
-            "priority": "normal",
-            "note": "丁攀文（服务部署）"
-          },
-          {
             "id": "it-1123-8",
             "content": "P0用例执行",
             "owners": "全员",
@@ -103,7 +217,7 @@
       }
     ],
     "createdAt": "2026-11-23T09:00:00.000Z",
-    "updatedAt": "2026-11-23T09:00:00.000Z"
+    "updatedAt": "2026-11-27T06:37:26.175Z"
   },
   {
     "id": "standup-2026-11-16",
@@ -155,7 +269,7 @@
         "id": "sec-1116-3",
         "name": "4.10.0",
         "schedule": "预计12月1日提测  12月23日发布后端web端 24客户端",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-1116-4",
@@ -176,6 +290,22 @@
         ]
       },
       {
+        "id": "sec-1795761348802-ae61",
+        "name": "MCP1.0",
+        "schedule": "",
+        "category": "iteration",
+        "items": [
+          {
+            "id": "it-1795761348802-v4jg",
+            "content": "MCP 需求跟进（国际版）",
+            "owners": "周鑫 王仲欢 罗永宝 丁攀文",
+            "status": "in_progress",
+            "priority": "normal",
+            "note": "丁攀文（服务部署）"
+          }
+        ]
+      },
+      {
         "id": "sec-1116-4",
         "name": "其它事项",
         "schedule": "",
@@ -188,20 +318,12 @@
             "status": "in_progress",
             "priority": "high",
             "note": ""
-          },
-          {
-            "id": "it-1116-7",
-            "content": "MCP 需求跟进（国际版）",
-            "owners": "周鑫 王仲欢 罗永宝 丁攀文",
-            "status": "in_progress",
-            "priority": "normal",
-            "note": "丁攀文（服务部署）"
           }
         ]
       }
     ],
     "createdAt": "2026-11-16T09:00:00.000Z",
-    "updatedAt": "2026-11-16T09:00:00.000Z"
+    "updatedAt": "2026-11-27T06:37:39.038Z"
   },
   {
     "id": "standup-2026-11-09",
@@ -245,7 +367,7 @@
         "id": "sec-1109-2",
         "name": "4.10.0",
         "schedule": "",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-1109-4",
@@ -266,6 +388,22 @@
         ]
       },
       {
+        "id": "sec-1795761281682-r0yz",
+        "name": "MCP 1.0",
+        "schedule": "",
+        "category": "iteration",
+        "items": [
+          {
+            "id": "it-1795761281682-oirf",
+            "content": "MCP 需求跟进",
+            "owners": "周鑫 王仲欢 罗永宝 丁攀文",
+            "status": "in_progress",
+            "priority": "normal",
+            "note": "丁攀文（服务部署）"
+          }
+        ]
+      },
+      {
         "id": "sec-1109-3",
         "name": "其它事项",
         "schedule": "",
@@ -276,22 +414,14 @@
             "content": "模拟验证分表数据迁移",
             "owners": "赵刚 周鑫 丁攀文",
             "status": "in_progress",
-            "priority": "normal",
+            "priority": "high",
             "note": ""
-          },
-          {
-            "id": "it-1109-7",
-            "content": "MCP 需求跟进",
-            "owners": "周鑫 王仲欢 罗永宝 丁攀文",
-            "status": "in_progress",
-            "priority": "normal",
-            "note": "丁攀文（服务部署）"
           }
         ]
       }
     ],
     "createdAt": "2026-11-09T09:00:00.000Z",
-    "updatedAt": "2026-11-09T09:00:00.000Z"
+    "updatedAt": "2026-11-27T06:35:24.101Z"
   },
   {
     "id": "standup-2026-11-02",
@@ -327,7 +457,7 @@
         "id": "sec-1102-2",
         "name": "4.10.0",
         "schedule": "",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-1102-3",
@@ -341,7 +471,7 @@
       }
     ],
     "createdAt": "2026-11-02T09:00:00.000Z",
-    "updatedAt": "2026-11-02T09:00:00.000Z"
+    "updatedAt": "2026-11-27T06:34:29.444Z"
   },
   {
     "id": "standup-2026-10-26",
@@ -353,7 +483,7 @@
         "id": "sec-1026-1",
         "name": "4.9.0",
         "schedule": "11月04提测 11月23后端web端 24客户端",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-1026-1",
@@ -375,7 +505,7 @@
       }
     ],
     "createdAt": "2026-10-26T09:00:00.000Z",
-    "updatedAt": "2026-10-26T09:00:00.000Z"
+    "updatedAt": "2026-11-27T06:34:19.861Z"
   },
   {
     "id": "standup-2026-10-19",
@@ -403,7 +533,7 @@
         "id": "sec-1019-2",
         "name": "4.9.0",
         "schedule": "11月",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-1019-2",
@@ -449,13 +579,13 @@
       }
     ],
     "createdAt": "2026-10-19T09:00:00.000Z",
-    "updatedAt": "2026-10-19T09:00:00.000Z"
+    "updatedAt": "2026-11-27T06:34:09.877Z"
   },
   {
     "id": "standup-2026-09-28-2",
     "date": "2026-09-28",
     "title": "2026-10-12 早会",
-    "summaryNote": "原表格中有两份 2026-9-28 早会记录，此份为 4.8.0 调整为 10月19发布 的版本，可按需修改日期。",
+    "summaryNote": "",
     "sections": [
       {
         "id": "sec-0928b-1",
@@ -477,7 +607,7 @@
         "id": "sec-0928b-2",
         "name": "4.9.0",
         "schedule": "11月",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-0928b-2",
@@ -515,7 +645,7 @@
       }
     ],
     "createdAt": "2026-09-28T10:00:00.000Z",
-    "updatedAt": "2026-11-26T09:30:12.898Z"
+    "updatedAt": "2026-11-27T06:33:53.438Z"
   },
   {
     "id": "standup-2026-09-28-1",
@@ -551,7 +681,7 @@
         "id": "sec-0928a-2",
         "name": "4.9.0",
         "schedule": "11月",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-0928a-3",
@@ -581,7 +711,7 @@
       }
     ],
     "createdAt": "2026-09-28T09:00:00.000Z",
-    "updatedAt": "2026-09-28T09:00:00.000Z"
+    "updatedAt": "2026-11-27T06:33:36.300Z"
   },
   {
     "id": "standup-2026-09-21",
@@ -609,7 +739,7 @@
         "id": "sec-0921-2",
         "name": "4.8.0",
         "schedule": "10月发布",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-0921-2",
@@ -641,7 +771,7 @@
         "id": "sec-0921-3",
         "name": "4.9.0",
         "schedule": "11月",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-0921-5",
@@ -663,7 +793,7 @@
       }
     ],
     "createdAt": "2026-09-21T09:00:00.000Z",
-    "updatedAt": "2026-09-21T09:00:00.000Z"
+    "updatedAt": "2026-11-27T06:33:23.286Z"
   },
   {
     "id": "standup-2026-09-14",
@@ -707,7 +837,7 @@
         "id": "sec-0914-2",
         "name": "4.8.0",
         "schedule": "10月发布",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-0914-4",
@@ -747,7 +877,7 @@
         "id": "sec-0914-3",
         "name": "4.9.0",
         "schedule": "11月",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-0914-8",
@@ -769,7 +899,7 @@
       }
     ],
     "createdAt": "2026-09-14T09:00:00.000Z",
-    "updatedAt": "2026-09-14T09:00:00.000Z"
+    "updatedAt": "2026-11-27T06:33:11.932Z"
   },
   {
     "id": "standup-2026-09-07",
@@ -813,7 +943,7 @@
         "id": "sec-0907-2",
         "name": "4.8.0",
         "schedule": "10月底发布",
-        "category": "iteration",
+        "category": "release",
         "items": [
           {
             "id": "it-0907-4",
@@ -867,6 +997,6 @@
       }
     ],
     "createdAt": "2026-09-07T09:00:00.000Z",
-    "updatedAt": "2026-09-07T09:00:00.000Z"
+    "updatedAt": "2026-11-27T06:32:51.413Z"
   }
 ]

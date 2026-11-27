@@ -1,0 +1,34 @@
+[
+  {
+    "id": "release",
+    "name": "AI进销存",
+    "icon": "🚀",
+    "color": "emerald",
+    "createdAt": "2026-11-27T06:29:19.512Z",
+    "updatedAt": "2026-11-27T06:31:34.299Z"
+  },
+  {
+    "id": "intl",
+    "name": "国际版",
+    "icon": "🌐",
+    "color": "purple",
+    "createdAt": "2026-11-27T06:29:19.512Z",
+    "updatedAt": "2026-11-27T06:31:13.877Z"
+  },
+  {
+    "id": "iteration",
+    "name": "AI创新项目",
+    "icon": "⚡",
+    "color": "blue",
+    "createdAt": "2026-11-27T06:29:19.512Z",
+    "updatedAt": "2026-11-27T06:32:33.172Z"
+  },
+  {
+    "id": "other",
+    "name": "其它事项",
+    "icon": "📌",
+    "color": "amber",
+    "createdAt": "2026-11-27T06:29:19.512Z",
+    "updatedAt": "2026-11-27T06:29:19.512Z"
+  }
+]
