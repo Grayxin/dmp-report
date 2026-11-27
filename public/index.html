@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DMP 迭代周会汇报生成器</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">DMP</div>
+        <div>
+          <h1>迭代周会信息整理与报告平台</h1>
+          <p>支持分别或同时上传「用户故事」与「缺陷」Excel / CSV，一键生成独立可离线分享的 HTML 报告</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <nav class="module-nav" aria-label="功能切换">
+          <a href="/" class="module-link active">📊 迭代与缺陷报告</a>
+          <a href="/standup" class="module-link">🗓 周一早会看板</a>
+          <a href="/members" class="module-link">👥 人员管理</a>
+        </nav>
+        <div class="header-badge">报告自动归档至项目 <code>reports/</code> 目录</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="layout">
+      <!-- Left: Dual Upload & Generate Panel -->
+      <section class="panel upload-panel">
+        <div class="panel-header">
+          <h2>1. 上传迭代数据文档</h2>
+          <span class="hint">可单独上传其中一类，也可两类同时上传一次生成两份报告</span>
+        </div>
+
+        <!-- Upload Entry A: User Stories -->
+        <div class="upload-block">
+          <div class="upload-block-title">
+            <span class="block-tag block-tag-story">入口 A · 用户故事</span>
+            <span class="block-desc">上传用户故事 Excel / CSV（可多选），生成迭代进度与提测报告</span>
+          </div>
+
+          <div class="dropzone" id="storyDropzone">
+            <input type="file" id="storyFileInput" multiple accept=".xlsx,.xls,.csv" hidden />
+            <div class="dropzone-icon">📊</div>
+            <div class="dropzone-title">点击选择或拖拽「用户故事」表格到此处</div>
+            <div class="dropzone-desc">支持同时上传多个 .xlsx / .xls / .csv 文件</div>
+            <button type="button" class="btn btn-outline btn-sm" id="chooseStoryBtn">选择用户故事文件</button>
+          </div>
+
+          <div id="storyFileListWrap" class="file-list-wrap hidden">
+            <div class="file-list-head">
+              <span>已选用户故事文件（<strong id="storyFileCount">0</strong>）</span>
+              <button type="button" class="link-btn" id="clearStoryBtn">清空</button>
+            </div>
+            <ul id="storyFileList" class="file-list"></ul>
+          </div>
+        </div>
+
+        <!-- Upload Entry B: Defects -->
+        <div class="upload-block upload-block-defect">
+          <div class="upload-block-title">
+            <span class="block-tag block-tag-defect">入口 B · 迭代缺陷</span>
+            <span class="block-desc">上传缺陷文档 Excel / CSV（可多选），若上传则同步生成缺陷 HTML 报告</span>
+          </div>
+
+          <div class="dropzone dropzone-defect" id="defectDropzone">
+            <input type="file" id="defectFileInput" multiple accept=".xlsx,.xls,.csv" hidden />
+            <div class="dropzone-icon">🐞</div>
+            <div class="dropzone-title">点击选择或拖拽「缺陷」表格到此处</div>
+            <div class="dropzone-desc">支持多迭代 / 多项目缺陷文档合并解析，自动识别 Web 端与 App 端</div>
+            <button type="button" class="btn btn-outline-defect btn-sm" id="chooseDefectBtn">选择缺陷文件</button>
+          </div>
+
+          <div id="defectFileListWrap" class="file-list-wrap hidden">
+            <div class="file-list-head">
+              <span>已选缺陷文件（<strong id="defectFileCount">0</strong>）</span>
+              <button type="button" class="link-btn" id="clearDefectBtn">清空</button>
+            </div>
+            <ul id="defectFileList" class="file-list"></ul>
+          </div>
+        </div>
+
+        <div class="options-grid">
+          <div class="form-group">
+            <label for="reportTitle">报告标题前缀（同时用于生成文件名）</label>
+            <input type="text" id="reportTitle" value="DMP迭代周会汇报" placeholder="例如：星火4.10.0周会汇报" />
+          </div>
+          <div class="form-group">
+            <label for="referenceDate">故事逾期判定基准日期</label>
+            <input type="date" id="referenceDate" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="deduplicate" checked />
+          <span>多表合并时自动按「编码（用户故事编码 / 缺陷编码）」去重（推荐开启）</span>
+        </label>
+
+        <div id="errorBox" class="error-box hidden"></div>
+
+        <button type="button" class="btn btn-primary btn-lg" id="generateBtn" disabled>
+          <span id="generateBtnText">请先上传用户故事或缺陷文档</span>
+        </button>
+
+        <!-- Result Container (renders Story Result and/or Defect Result) -->
+        <div id="resultsContainer" class="results-container hidden"></div>
+      </section>
+
+      <!-- Right: History & Feature Guide -->
+      <aside class="side-column">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>2. 历史生成报告（reports/）</h2>
+            <button type="button" class="link-btn" id="refreshReportsBtn">刷新</button>
+          </div>
+          <div class="reports-dir-tip" id="reportsDirTip">报告目录加载中...</div>
+          <div class="history-tabs" id="historyTabs">
+            <button type="button" class="history-tab active" data-type="all">全部</button>
+            <button type="button" class="history-tab" data-type="story">用户故事报告</button>
+            <button type="button" class="history-tab" data-type="defect">缺陷报告</button>
+          </div>
+          <div id="historyList" class="history-list">
+            <div class="empty-state">加载中...</div>
+          </div>
+        </section>
+
+        <section class="panel features-panel">
+          <div class="panel-header">
+            <h2>报告自动包含内容</h2>
+          </div>
+          <ul class="feature-list">
+            <li><strong>用户故事报告</strong>：未填提测时间与开发名单催办、最晚提测与逾期提醒；按所属项目条形图与按大迭代聚合占比（内建需求 / 未填提测 / 研发自测扇形图）；状态与复杂度分布；可筛选用户故事明细。</li>
+            <li><strong>缺陷分析报告</strong>：Bug 总数与 Web 端 / App 端分布占比、缺陷类型统计与占比、每个人的 Bug 数与占比（按端堆叠条形图 + 明细表）；未闭环与高优先级缺陷提醒；状态 / 优先级 / 发现阶段 / 测试提单统计；多维筛选缺陷明细。</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

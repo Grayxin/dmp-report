@@ -1,0 +1,10 @@
+{
+  "name": "dmp-weekly-report-generator",
+  "version": "1.0.0",
+  "description": "DMP 周会迭代信息整理与 HTML 报告生成网站（零外部依赖，开箱即用）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {}
+}

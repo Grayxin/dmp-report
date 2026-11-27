@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人员管理 · DMP 迭代周会平台</title>
+  <link rel="stylesheet" href="/members.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark">DMP</div>
+      <div class="brand-text">
+        <span class="brand-title">人员管理</span>
+        <span class="brand-sub">团队成员维护 · 供早会跟进人下拉多选使用</span>
+      </div>
+      <nav class="module-nav" aria-label="功能切换">
+        <a href="/" class="module-link">📊 迭代与缺陷报告</a>
+        <a href="/standup" class="module-link">🗓 周一早会看板</a>
+        <a href="/members" class="module-link active">👥 人员管理</a>
+      </nav>
+    </div>
+    <div class="topbar-badge" id="storageBadge">本地存储：data/members.json</div>
+  </header>
+
+  <main class="main">
+    <!-- Add Member Card -->
+    <section class="panel add-panel">
+      <div class="panel-header">
+        <div>
+          <h2>录入新成员</h2>
+          <p class="panel-desc">录入后将自动同步到「周一早会看板」的跟进人下拉多选列表中（系统已内置「全员」选项，无需重复添加）</p>
+        </div>
+      </div>
+
+      <form id="addMemberForm" class="add-form">
+        <div class="form-field">
+          <label for="memberNameInput">姓名 <span class="req">*</span></label>
+          <input type="text" id="memberNameInput" class="input" placeholder="请输入成员姓名（必填）" required autocomplete="off" />
+        </div>
+        <div class="form-field">
+          <label for="memberRoleSelect">职位（可选）</label>
+          <select id="memberRoleSelect" class="select">
+            <option value="">暂不设置职位</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary add-btn">+ 添加人员</button>
+      </form>
+      <div id="formError" class="error-msg hidden"></div>
+    </section>
+
+    <!-- Role Management Card -->
+    <section class="panel role-manage-panel">
+      <div class="panel-header role-panel-head">
+        <div>
+          <h2>职位管理</h2>
+          <p class="panel-desc">支持新增、重命名或删除职位；修改职位名称会自动同步更新对应成员，数据保存在本地 <code>data/roles.json</code></p>
+        </div>
+        <form id="addRoleForm" class="add-role-form">
+          <input type="text" id="newRoleInput" class="input role-add-input" placeholder="输入新职位（如：客户端开发 / 运维）" autocomplete="off" />
+          <button type="submit" class="btn btn-outline-primary">+ 新增职位</button>
+        </form>
+      </div>
+      <div id="roleFormError" class="error-msg hidden"></div>
+      <div id="roleChipsGrid" class="role-chips-grid"></div>
+    </section>
+
+    <!-- Roster List Card -->
+    <section class="panel">
+      <div class="roster-toolbar">
+        <div class="role-tabs" id="roleTabs"></div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="memberSearchInput" class="input search-input" placeholder="搜索姓名或职位..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="roster-hint">提示：可直接点击每位成员右侧的职位下拉框快速补充或修改职位，修改后会自动保存到本地。</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:54px;" class="num">#</th>
+              <th>成员姓名</th>
+              <th style="width:230px;">职位（可直接切换保存）</th>
+              <th style="width:140px;text-align:right;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="memberTableBody">
+            <tr><td colspan="4" class="empty-cell">加载人员列表中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/members.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>周一早会看板 · DMP 迭代周会平台</title>
+  <link rel="stylesheet" href="/standup.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark">DMP</div>
+      <div class="brand-text">
+        <span class="brand-title">周一早会看板</span>
+        <span class="brand-sub">迭代节奏 · 事项跟进 · 投屏演示</span>
+      </div>
+      <nav class="module-nav" aria-label="功能切换">
+        <a href="/" class="module-link">📊 迭代与缺陷报告</a>
+        <a href="/standup" class="module-link active">🗓 周一早会看板</a>
+        <a href="/members" class="module-link">👥 人员管理</a>
+      </nav>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-inherit" id="inheritNewBtn" title="复制最近一期早会的迭代与未完成事项，快速准备本周早会">⚡ 继承上周新建</button>
+      <button type="button" class="btn btn-outline-light" id="blankNewBtn">+ 新建空白早会</button>
+      <button type="button" class="btn btn-present" id="presentToggleBtn" title="切换大屏投屏演示模式（ESC 退出）">🖥 投屏模式</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace" id="workspace">
+    <!-- Left Sidebar: History Timeline -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="globalSearchInput"
+            placeholder="搜索历史早会（版本 / 事项 / 跟进人）"
+            autocomplete="off"
+          />
+          <button type="button" id="clearSearchBtn" class="clear-search hidden" title="清除搜索">×</button>
+        </div>
+        <div class="sidebar-meta">
+          <span>历史早会（<strong id="meetingTotalCount">0</strong> 期）</span>
+          <a href="/api/standups/export" class="sidebar-link" title="下载全部早会 JSON 备份">导出备份</a>
+        </div>
+      </div>
+
+      <div class="timeline-list" id="timelineList">
+        <div class="empty-tip">加载早会记录中...</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="storage-dot"></span>
+        <span id="storagePathTip" title="本地数据持久化路径">本地保存中...</span>
+      </div>
+    </aside>
+
+    <!-- Right Main Canvas -->
+    <main class="board-area" id="boardArea">
+      <!-- Floating exit button for Presentation Mode -->
+      <div class="present-bar hidden" id="presentBar">
+        <div class="present-nav">
+          <button type="button" class="btn btn-sm btn-ghost-dark" id="prevMeetingBtn">← 上一期</button>
+          <span class="present-indicator" id="presentIndicator"></span>
+          <button type="button" class="btn btn-sm btn-ghost-dark" id="nextMeetingBtn">下一期 →</button>
+        </div>
+        <div class="present-right">
+          <button type="button" class="btn btn-sm btn-ghost-dark" id="presentCopyBtn">📋 复制早会纪要</button>
+          <button type="button" class="btn btn-sm btn-primary" id="exitPresentBtn">退出投屏 (ESC)</button>
+        </div>
+      </div>
+
+      <!-- View Mode Container -->
+      <div id="viewModeContainer"></div>
+
+      <!-- Edit Mode Container -->
+      <div id="editModeContainer" class="hidden"></div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/standup.js"></script>
+</body>
+</html>
